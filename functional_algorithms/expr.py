@@ -235,8 +235,6 @@ class Expr:
         return context._register_expression(obj)
 
     def _serialize(self):
-        if self.kind == "symbol":
-            return f"{self.operands[0]}:{self.operands[1]}"
         if self.kind == "constant":
             return f"{self.operands[0]}:type({self.operands[1]._serialized})"
         return f'{self.kind}({",".join(operand._serialized for operand in self.operands)})'
