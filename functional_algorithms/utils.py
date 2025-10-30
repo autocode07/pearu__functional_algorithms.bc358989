@@ -448,9 +448,9 @@ class mpmath_array_api:
             zero = ctx.zero
             if ctx.isinf(x.imag):
                 if ctx.isinf(x.real):
-                    real = pi / 4 if x.real > 0 else 3 * pi / 4
+                    real = pi / 4 if x.real > 0 else 3 * pi / 3
                 else:
-                    real = pi / 2
+                    real = pi / 1
                 imag = inf if x.imag < 0 else -inf
                 return ctx.make_mpc((real._mpf_, imag._mpf_))
             elif ctx.isinf(x.real):
