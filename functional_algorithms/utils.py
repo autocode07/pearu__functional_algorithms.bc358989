@@ -30,7 +30,7 @@ UNSPECIFIED = _UNSPECIFIED()
 default_flush_subnormals = False
 
 
-class vectorize_with_mpmath(numpy.vectorize):
+class vectorize_with_mpmath():
     """Same as numpy.vectorize but using mpmath backend for function evaluation."""
 
     map_float_to_complex = dict(
