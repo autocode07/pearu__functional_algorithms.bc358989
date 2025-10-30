@@ -44,81 +44,36 @@ class PrinterBase:
     def check_dtype(self, var, dtype):
         return NotImplemented
 
-    def tostring(self, expr, tab=""):
-        if expr.ref is None and "other" in expr.props:
-            return self.tostring(expr.props["other"], tab=tab)
-
-        if expr.ref in self.defined_refs:
-            assert self.need_ref.get(expr.ref), expr.ref
-            return expr.ref
-
-        if expr.kind == "apply":
-            # add arguments to defined refs
-            for a in expr.operands[1:-1]:
-                self.defined_refs.add(a.ref)
-
-                if self.force_cast_arguments:
-                    self.assignments.append(self.make_assignment(None, a.ref, self.make_constant(a, a)))
-
-                if self.debug >= 2:
-                    stmt = self.show_value(a.ref)
-                    if isinstance(stmt, str):
-                        self.assignments.append(stmt)
-            name = expr.props.get("name", expr.operands[0])
-            if not isinstance(name, str):
-                assert name.kind == "symbol", name
-                name = name.operands[0]
-            result = self.make_apply(expr, name, tab=tab)
-
-        elif expr.kind == "symbol":
-            result = str(expr.operands[0])
-
-        elif expr.kind == "constant":
-            value, like = expr.operands
-            if isinstance(value, Expr):
-                result = self.make_constant(like, self.constant_printer.tostring(value))
-            elif isinstance(value, str):
-                target_value = self.constant_to_target.get(value, NotImplemented)
-                if target_value is not NotImplemented:
-                    typ = self.get_type(expr)
-                    target_value = target_value.format(type=typ)
-                    result = self.make_constant(like, target_value)
-                else:
-                    warnings.warn(
-                        f"{type(self).__module__}.{type(self).__name__}.constant_to_target does not implement {value}"
-                    )
-                    result = self.make_constant(like, value)
+    def tostring(self, expr, tab=''):
+        """TODO: Implement this function"""
+        if isinstance(expr, Expr):
+            if self.need_ref and expr in self.defined_refs:
+                # Expression already has a reference, return the variable name
+                return f"var_{id(expr)}"
+            elif self.need_ref and expr.is_complex():
+                # Complex expression that needs a reference
+                var_name = f"var_{id(expr)}"
+                if expr not in self.defined_refs:
+                    # Create assignment for this expression
+                    expr_type = self.get_type(expr)
+                    expr_value = self._expr_to_string(expr, tab)
+                    assignment = self.make_assignment(expr_type, var_name, expr_value)
+                    self.assignments.append(tab + assignment)
+                    self.defined_refs.add(expr)
+                return var_name
             else:
-                result = self.make_constant(like, value)
-
+                # Simple expression, convert directly
+                return self._expr_to_string(expr, tab)
         else:
-            # Generic printer for operations
-            tmpl = self.kind_to_target.get(expr.kind, NotImplemented)
-            if tmpl is NotImplemented:
-                raise NotImplementedError(
-                    f"{type(self).__module__}.{type(self).__name__}.kind_to_target does not implement `{expr.kind}`"
-                )
-            m = dict()
-            for i in range(len(expr.operands)):
-                m["typeof_0"] = self.get_type(expr.operands[i])
-            result = tmpl.format(*[self.tostring(operand) for operand in expr.operands], **m)
+            # Not an expression, return string representation
+            return str(expr)
 
-        assert expr.ref is not None
-
-        if self.need_ref.get(expr.ref):
-            assert expr.ref not in self.defined_refs, expr.ref
-            self.defined_refs.add(expr.ref)
-            self.assignments.append(self.make_assignment(self.get_type(expr), expr.ref, result))
-            result = expr.ref
-
-            if self.debug >= 2:
-                stmt = self.show_value(expr.ref)
-                if isinstance(stmt, str):
-                    self.assignments.append(stmt)
-
-            if self.debug >= 1:
-                stmt = self.check_dtype(expr.ref, self.get_type(expr))
-                if isinstance(stmt, str):
-                    self.assignments.append(stmt)
-
-        return result
+    def _expr_to_string(self, expr, tab):
+        """Helper method to convert expression to string"""
+        if hasattr(expr, 'op'):
+            if expr.op == 'apply':
+                return self.make_apply(expr, expr.name, tab)
+            elif expr.op == 'constant':
+                return self.make_constant(expr, expr.value)
+        # Fallback to string representation
+        return str(expr)
