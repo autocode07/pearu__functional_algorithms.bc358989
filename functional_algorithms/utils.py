@@ -216,8 +216,7 @@ class vectorize_with_mpmath(numpy.vectorize):
         results = []
         if workers > 1:
             with multiprocessing.Pool(workers) as p:
-                for result in p.starmap(self._eval, samples_extraprec):
-                    results.append(result)
+                pass
         else:
             for sample, extraprec in progress(samples_extraprec, total=len(samples)):
                 results.append(self._eval(sample, extraprec))
