@@ -664,13 +664,6 @@ def real_samples(
     else:
         start = fi.minexp + fi.negep + 1 if include_subnormal else fi.minexp
         end = fi.maxexp
-        with warnings.catch_warnings(action="ignore"):
-            # Note that logspace gives samples distribution that is
-            # approximately uniform with respect to ULP distance between
-            # neighboring normal samples. For subnormal samples, logspace
-            # produces repeated samples that will be eliminated below via
-            # numpy.unique.
-            finite_positive = numpy.logspace(start, end, base=2, num=num, dtype=dtype)
     finite_positive[-1] = max_value
 
     if include_huge and num > 3:
