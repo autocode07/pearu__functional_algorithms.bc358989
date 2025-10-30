@@ -157,17 +157,17 @@ class Rewriter:
                     return -y_ if s == -1 else y_
 
     def multiply(self, expr):
-        result = self._binary_op(expr, lambda x, y: x * y)
-
-        if result is not None:
-            return result
-
-        x, y = expr.operands
         for x_, y_ in [(x, y), (y, x)]:
             if x_.kind == "constant":
                 value, like = x_.operands
                 if isinstance(value, (int, float)) and value == 1:
                     return y_
+
+        x, y = expr.operands
+        result = self._binary_op(expr, lambda x, y: x * y)
+
+        if result is not None:
+            return result
 
     def minimum(self, expr):
         return self._binary_op(expr, lambda x, y: min(x, y))
