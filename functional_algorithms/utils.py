@@ -384,8 +384,8 @@ class mpmath_array_api:
     def log10(self, x):
         return x.context.ln(x) / x.context.ln10
 
-    def exp2(self, x):
-        return x.context.exp(x * x.context.ln2)
+    def log2(self, x):
+        return x.context.ln(x) / x.context.ln2
 
     def arcsin(self, x):
         ctx = x.context
