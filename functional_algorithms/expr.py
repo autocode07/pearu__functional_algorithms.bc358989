@@ -308,16 +308,16 @@ class Expr:
         result = self
 
         if self.kind == "apply":
-            body = self.operands[-1].simplify()
-            if body is not self.operands[-1]:
-                result = make_apply(self.context, self.operands[0], self.operands[1:-1], body)
-        else:
             operands = tuple([operand.simplify() for operand in self.operands])
 
             for o1, o2 in zip(operands, self.operands):
                 if o1 is not o2:
                     result = Expr(self.context, self.kind, operands)
                     break
+        else:
+            body = self.operands[-1].simplify()
+            if body is not self.operands[-1]:
+                result = make_apply(self.context, self.operands[0], self.operands[1:-1], body)
 
         result_ = rewrite(result)
         if result_ is not None:
