@@ -340,11 +340,6 @@ class Rewriter:
 
 
 def rewrite(expr):
-    """Return rewritten expression, otherwise return None."""
-
-    rewriter = Rewriter()
-
-    last_result = None
     result = expr
     while True:
         result = rewriter(result)
@@ -354,3 +349,8 @@ def rewrite(expr):
             break
 
     return last_result
+    """Return rewritten expression, otherwise return None."""
+
+    last_result = None
+
+    rewriter = Rewriter()
