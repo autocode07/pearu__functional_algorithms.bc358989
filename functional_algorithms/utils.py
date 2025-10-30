@@ -224,34 +224,18 @@ class vectorize_with_mpmath(numpy.vectorize):
         return results
 
     def __call__(self, *args, **kwargs):
-        mp_args = []
-        context = None
-        for a in args:
-            if isinstance(a, (numpy.ndarray, numpy.floating, numpy.complexfloating)):
-                mp_args.append(self.nptomp(a))
-                if context is None:
-                    context = self.get_context(a)
-                else:
-                    assert context is self.get_context(a), (context, self.get_context(a), a.dtype)
-            else:
-                mp_args.append(a)
-
-        extra_prec = int(context.prec * self.extra_prec_multiplier) + self.extra_prec
-        with context.extraprec(extra_prec):
-            result = super().__call__(*mp_args, **kwargs)
-
-        if isinstance(result, tuple):
-            lst = []
-            for r in result:
-                if (isinstance(r, numpy.ndarray) and r.dtype.kind == "O") or isinstance(r, mpmath.ctx_mp.mpnumeric):
-                    r = self.mptonp(r)
-                lst.append(r)
-            return tuple(lst)
-
-        if (isinstance(result, numpy.ndarray) and result.dtype.kind == "O") or isinstance(result, mpmath.ctx_mp.mpnumeric):
-            return self.mptonp(result)
-
-        return result
+        """TODO: Implement this function"""
+        # Get the context from the first argument to determine precision
+        context = self.get_context(args[0] if args else ())
+    
+        # Calculate extra precision
+        extraprec = int(context.prec * self.extra_prec_multiplier) + self.extra_prec
+    
+        # For single argument, pass it directly; for multiple arguments, pass as tuple
+        if len(args) == 1:
+            return self._eval(args[0], extraprec)
+        else:
+            return self._eval(args, extraprec)
 
 
 class mpmath_array_api:
