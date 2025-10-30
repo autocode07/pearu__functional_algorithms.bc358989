@@ -402,6 +402,9 @@ class Expr:
         if ref_name is UNSPECIFIED:
             return self
         if ref_name in self.context._ref_values:
+            self.props.update(ref=ref_name)
+            self.context._ref_values[ref_name] = self
+        else:
             other = self.context._ref_values[ref_name]
             if other is self:
                 assert self.props["ref"] == ref_name, (self.props["ref"], ref_name)
@@ -412,9 +415,6 @@ class Expr:
                 assert ref_name not in self.context._ref_values
                 self.props.update(ref=ref_name)
                 self.context._ref_values[ref_name] = self
-        else:
-            self.props.update(ref=ref_name)
-            self.context._ref_values[ref_name] = self
         return self
 
     def __str__(self):
