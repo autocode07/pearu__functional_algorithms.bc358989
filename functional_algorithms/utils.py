@@ -92,17 +92,6 @@ class vectorize_with_mpmath(numpy.vectorize):
             self._contexts, self._contexts_inv = self._make_contexts()
         return self._contexts_inv
 
-    def get_context(self, x):
-        if isinstance(x, tuple):
-            for x_ in x:
-                if isinstance(x_, (numpy.ndarray, numpy.floating, numpy.complexfloating)):
-                    return self.get_context(x_)
-        if isinstance(x, (numpy.ndarray, numpy.floating, numpy.complexfloating)):
-            fp_format = str(x.dtype)
-            fp_format = self.map_complex_to_float.get(fp_format, fp_format)
-            return self.contexts[fp_format]
-        raise NotImplementedError(f"get mpmath context from {type(x).__name__} instance")
-
     def nptomp(self, x):
         """Convert numpy array/scalar to an array/instance of mpmath number type."""
         if isinstance(x, tuple):
